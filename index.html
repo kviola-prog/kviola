@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Merged System — Final with Friends / Profiles / Edit / Forgot PW</title>
+<style>
+/* ---------- GLOBAL (kept visually consistent with your designs) ---------- */
+*{box-sizing:border-box}
+body{margin:0;background:#0d0d0d;color:#eee;font-family:Arial,system-ui,sans-serif}
+
+/* subtle button highlights so they don't blend */
+button {
+  background:#ff3434;
+  color:#fff;
+  border:0;
+  padding:10px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  box-shadow:0 2px 0 rgba(0,0,0,0.6);
+  transition:transform .08s ease, box-shadow .08s ease, filter .08s ease;
+}
+button:active{transform:translateY(1px)}
+button.secondary{background:#1e90ff}
+button.ghost{background:transparent;border:1px solid #444;color:#ddd}
+button.hilite{box-shadow:0 4px 18px rgba(255,52,52,0.18); filter:brightness(1.05)}
+
+/* hidden helper */
+.hidden{display:none}
+
+/* ---------- AUTH BOX (Login / Register) - preserved look ---------- */
+.auth-box{
+  width:320px;
+  background:#1a1a1a;
+  padding:30px;
+  border-radius:12px;
+  margin:90px auto;
+  text-align:center;
+  box-shadow:0 6px 20px rgba(0,0,0,0.6);
+}
+.auth-box input{width:100%;padding:10px;margin:8px 0;border-radius:6px;border:none;background:#121212;color:#eee}
+.auth-box small{display:block;color:#bbb;margin-top:8px}
+
+/* ---------- DASHBOARD (Code 2 adapted) ---------- */
+#dashboard-page{padding:28px}
+.dashboard-wrapper{
+  max-width:980px;margin:18px auto;background:#0f0f0f;padding:18px;border-radius:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.6);
+}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.top-row h1{margin:0}
+.controls{display:flex;gap:10px;align-items:center}
+.search-input{padding:8px;border-radius:6px;border:none;background:#121212;color:#eee}
+
+/* profile list / create */
+.player-grid{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px}
+.player-card{
+  width:200px;background:#161616;padding:14px;border-radius:10px;text-align:center;
+  border:1px solid #202020;
+}
+.player-card img{width:100px;height:100px;border-radius:50%;object-fit:cover;border:2px solid #333;margin-bottom:8px}
+
+/* edit dashboard area */
+.dashboard-edit{margin-top:14px;background:#121212;padding:12px;border-radius:10px;border:1px solid #222}
+
+/* ---------- PROFILE PAGE (Code 3 preserved, minimal dynamic wiring) ---------- */
+.container{
+  width:920px;margin:24px auto;background:#000;border:10px solid #1c1c1c;box-shadow:0 6px 18px rgba(227,227,227,.08);overflow:hidden;
+}
+.top-banner{height:56px;background:linear-gradient(90deg,#ffffff,#e9eef8);border-bottom:6px solid #fff;padding:8px 16px;display:flex;align-items:center;justify-content:center}
+.top-banner .title{font-weight:700;color:#000}
+
+/* main grid same structure */
+.main-grid{display:grid;grid-template-columns:240px 1fr 340px;grid-template-rows:auto auto;gap:12px;padding:14px}
+.left-col{grid-row:1 / span 2}
+.avatar-card{background:#1b1b1b;color:#fff;padding:18px;border-radius:6px}
+.avatar{width:120px;height:120px;border-radius:6px;background:#111;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.player-name{text-align:center;padding:6px 0;color:#fff;font-weight:700}
+.stars{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.star{font-size:20px;color:#ffd966}
+.side-nav{margin-top:14px}
+.side-nav button{display:block;width:100%;margin-bottom:8px;padding:10px;border-radius:6px;border:1px solid #333;background:#222;color:#fff;text-align:left;cursor:pointer}
+
+/* center column */
+.center-col{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;height:100%;padding:0 6px}
+.tab-card{background:#161616;border-radius:10px;padding:20px;border:1px solid #202020;width:100%;max-width:500px;margin-bottom:12px}
+.tabs{display:flex;gap:10px;margin-bottom:8px}
+.tabs button{padding:8px 12px;border:none;border-radius:6px;background:#1e90ff;color:#fff;cursor:pointer}
+.tabs button.secondary{background:#333;color:#ddd}
+.tab-content{height:150px;overflow:auto;padding:10px;border-left:3px solid #ccc;color:#ddd}
+.signature-box{background:#141212;border-radius:6px;padding:14px;border:1px solid #1f1f1f;height:300px;width:100%;max-width:500px;overflow:auto;color:#fff}
+.signature-box h3,.signature-box h4{color:#fff;margin-bottom:6px}
+.signature-box p{font-size:14px;line-height:1.4;margin-bottom:8px;color:#ddd}
+
+/* lower row */
+.lower-row{grid-column:1 / 3;display:grid;grid-template-columns:1fr 300px;gap:12px;align-items:start;padding:6px 0}
+.comment-card{background:#121212;padding:12px;border-radius:6px;border:1px solid #1a1a1a;overflow:auto;color:#fff}
+.comment-card input[type=text],.comment-card textarea{width:100%;padding:8px;border-radius:4px;margin-bottom:8px;background:#0f0f0f;border:1px solid #333;color:#fff}
+.rank-card{width:350px;height:220px;background:linear-gradient(180deg,#ffb6c1,#9b59b6);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;position:relative}
+.mock-graph{width:80%;height:140px;display:flex;gap:6px;align-items:end}
+.bar{flex:1;min-width:12px;height:40%;background:rgba(255,255,255,.25);transform:skewX(-15deg)}
+.next-btn{display:block;margin:12px auto 6px;padding:10px 22px;border-radius:8px;background:#0b90ff;border:none;color:#fff;font-weight:700;cursor:pointer}
+
+/* small controls */
+.small-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.small-row button{padding:8px;border-radius:6px;border:none;background:#1e90ff;color:#fff;cursor:pointer}
+.small-row input[type=file]{display:none}
+.muted{color:#bbb;font-size:13px;margin-top:6px}
+
+/* modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:9999}
+.modal{background:#111;padding:16px;border-radius:8px;border:1px solid #222;max-width:90%;width:480px;color:#fff}
+@media (max-width:1000px){.container{width:96%}.main-grid{grid-template-columns:1fr}.left-col{grid-row:auto}.lower-row{grid-column:1 / -1;grid-template-columns:1fr;gap:6px}.rank-card{height:200px}.center-col{height:auto;justify-content:flex-start}.center-col .tab-card,.center-col .signature-box{max-width:100%}.comment-area{max-width:100%}}
+/* subtle focus outlines for inputs */
+input:focus,textarea:focus,button:focus{outline:3px solid rgba(30,144,255,0.12);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<!-- ====================== LOGIN PAGE ====================== -->
+<section id="loginPage">
+  <div class="auth-box">
+    <h2>Login</h2>
+    <input id="loginUser" type="text" placeholder="Username">
+    <input id="loginPass" type="password" placeholder="Password">
+    <button id="loginBtn" class="hilite" onclick="login()">Login</button>
+    <small><a href="#" onclick="openForgot()">Forgot password?</a> • <a href="#" onclick="showRegister()">Create account</a></small>
+  </div>
+</section>
+
+<!-- ====================== REGISTER PAGE ====================== -->
+<section id="registerPage" class="hidden">
+  <div class="auth-box">
+    <h2>Register</h2>
+    <input id="regFullName" type="text" placeholder="Full name">
+    <input id="regUser" type="text" placeholder="Username">
+    <input id="regPass" type="password" placeholder="Password">
+    <input id="regPass2" type="password" placeholder="Confirm Password">
+    <input id="regEmail" type="text" placeholder="Email (optional)">
+    <button onclick="register()">Create Account</button>
+    <button class="ghost" onclick="showLogin()">Back to Login</button>
+    <small>Accounts are stored locally in your browser. To use a server, toggle BACKEND_MODE in the script and implement the server APIs (see comments).</small>
+  </div>
+</section>
+
+<!-- ========== FORGOT PASSWORD MODAL ========== -->
+<div id="forgotModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Forgot Password</h3>
+    <p>Enter your username to request a reset token (local simulation).</p>
+    <input id="forgotUser" type="text" placeholder="Username">
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button onclick="requestReset()">Request Reset Token</button>
+      <button class="ghost" onclick="closeForgot()">Cancel</button>
+    </div>
+    <div id="resetArea" style="margin-top:12px;display:none">
+      <p style="color:#bbb;font-size:13px">A token was created for demo; paste it below and choose a new password.</p>
+      <input id="resetToken" type="text" placeholder="Paste token here">
+      <input id="resetNewPass" type="password" placeholder="New password">
+      <button onclick="performReset()">Reset Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== DASHBOARD PAGE ====================== -->
+<section id="dashboardPage" class="hidden">
+  <div class="dashboard-wrapper">
+    <div class="top-row">
+      <h1>Player Dashboard</h1>
+      <div class="controls">
+        <input id="dashboardSearch" class="search-input" placeholder="Search players / friends">
+        <button onclick="searchPlayers()" class="secondary">Search</button>
+        <button onclick="openCreateProfile()" class="hilite">New Profile</button>
+        <button onclick="logout()" class="ghost">Logout</button>
+      </div>
+    </div>
+
+    <!-- editable dashboard info -->
+    <div class="dashboard-edit">
+      <strong>My Account:</strong> <span id="acctDisplay"></span>
+      <div style="margin-top:8px">
+        <button onclick="openEditAccount()" class="ghost">Edit Account</button>
+        <button onclick="openFriends()" class="secondary">Friends (<span id="friendsCount">0</span>)</button>
+      </div>
+    </div>
+
+    <!-- Player cards (profiles) -->
+    <h3 style="margin-top:16px">Your Profiles</h3>
+    <div id="profilesList" class="player-grid"></div>
+
+    <!-- All players (simple list for add friend) -->
+    <h3 style="margin-top:18px">All Known Players</h3>
+    <div id="allPlayersList" class="player-grid"></div>
+  </div>
+</section>
+
+<!-- ====================== PROFILE PAGE (Code 3 preserved, dynamic) ====================== -->
+<section id="profilePage" class="hidden">
+  <nav style="width:100%;background:#111;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;color:white">
+    <div style="display:flex;gap:20px;align-items:center;">
+      <a href="#" onclick="showDashboard()" style="color:white;text-decoration:none;font-weight:700;">PlayerHub</a>
+      <a href="#" onclick="showDashboard()" style="color:white;text-decoration:none;">Back</a>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <input id="navSearch" type="text" placeholder="Search players" style="padding:8px 12px;border-radius:6px;border:none;background:#222;color:#ccc;">
+      <button id="navSearchBtn" style="padding:8px 12px;border:none;border-radius:6px;background:#00ff90;color:#000;font-weight:bold;cursor:pointer" onclick="searchPlayers()">Search</button>
+    </div>
+  </nav>
+
+  <div class="container" id="profileContainer">
+    <div class="top-banner"><div class="title">Player Profile — Mockup</div></div>
+    <div class="main-grid">
+      <aside class="left-col">
+        <div class="avatar-card">
+          <div class="avatar" id="avatarWrap">
+            <img id="avatarImg" src="" alt="avatar" onerror="this.style.display='none'">
+            <div id="avatarPlaceholder" style="color:#666">No Image</div>
+          </div>
+          <div class="player-name" id="displayName">Player Name</div>
+          <div class="stars" aria-hidden>
+            <div class="star">★</div><div class="star">★</div><div class="star">★</div><div class="star">★</div><div class="star">☆</div>
+          </div>
+
+          <div class="side-nav">
+            <button id="editProfileBtn">Edit Profile</button>
+            <button id="addFriendBtn" class="ghost">Add Friend</button>
+            <button id="showPicBtn">Show Picture (new tab)</button>
+            <button id="resetProfileBtn" class="ghost">Reset To Default</button>
+            <button id="exportBtn">Export Profile (.json)</button>
+            <button id="copyCodeBtn" class="ghost">Copy Share Code</button>
+            <label style="display:block;margin-top:8px">
+              <input type="file" id="importFile" accept="application/json,image/*" style="display:none">
+              <button id="importBtn" class="ghost">Import Profile (file)</button>
+            </label>
+            <button id="pasteCodeBtn" class="ghost">Import Share Code</button>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="muted">Tip: friends can import the share-code or the exported .json to see your profile.</div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="center-col">
+        <div class="tab-card">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="flex:1; min-width:180px; height:150px; background:#0f0f0f; border-radius:6px; border:1px solid #2a2a2a; display:flex; align-items:center; justify-content:center; color:#999">
+              Banner / match image
+            </div>
+            <div style="flex:2;">
+              <div class="tabs">
+                <button id="tabAbout">About</button>
+                <button class="secondary">Profile</button>
+                <button class="secondary">Match Scores</button>
+                <button class="secondary">More</button>
+              </div>
+              <div class="tab-content" id="tabContent">
+                <p id="aboutText" style="font-size:14px;line-height:1.35;color:#e0e0e0">About(Comment)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="signature-box">
+          <h3 id="sigTitle">Signature</h3>
+          <p id="sigText">Signature(Comment)</p>
+
+          <h4>Playstyle</h4>
+          <p id="playstyleText">Playstyle(Comment)</p>
+
+          <h4>Game</h4>
+          <p id="gameText">Game: (unspecified)</p>
+        </div>
+      </section>
+
+      <aside class="right-col"></aside>
+
+      <div class="lower-row">
+        <div class="comment-area">
+          <div class="comment-card">
+            <label>From:</label>
+            <input id="commentFrom" type="text" placeholder="john@bigraph.com">
+            <label>Comment:</label>
+            <textarea id="commentText" placeholder="Write a comment..."></textarea>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+              <div class="rate">Rate Player:
+                <span class="star" data-rate="1">☆</span><span class="star" data-rate="2">☆</span><span class="star" data-rate="3">☆</span><span class="star" data-rate="4">☆</span><span class="star" data-rate="5">☆</span>
+              </div>
+              <button id="submitCommentBtn" style="padding:8px 12px;border-radius:6px;border:1px solid #1e90ff;background:#1e90ff;color:#fff">Submit</button>
+            </div>
+            <div id="commentsList" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+        <div class="rank-card">
+          <div style="position:absolute;top:8px;left:12px;font-weight:700">Rank & Medals</div>
+          <div class="mock-graph">
+            <div class="bar" style="height:60%"></div>
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:100%"></div>
+            <div class="bar" style="height:72%"></div>
+            <div class="bar" style="height:40%"></div>
+          </div>
+          <button class="next-btn">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- edit account modal -->
+<div id="accountModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Edit Account</h3>
+    <label>Display name</label>
+    <input id="acctName" type="text" style="width:100%;padding:8px;margin-bottom:8px">
+    <label>Email</label>
+    <input id="acctEmail" type="text" style="width:100%;padding:8px;margin-bottom:8px">
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button onclick="saveAccount()">Save</button>
+      <button class="ghost" onclick="closeAccountModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- profile edit modal (re-using pattern from code3) -->
+<div id="editModal" class="modal-backdrop">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- friends modal -->
+<div id="friendsModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Friends</h3>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <input id="addFriendInput" type="text" placeholder="Friend's username" style="flex:1;padding:8px">
+      <button onclick="addFriend()">Add</button>
+    </div>
+    <div id="friendsListArea"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="ghost" onclick="closeFriends()">Close</button></div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   BACKEND_MODE SWITCH
+   =========================
+   - BACKEND_MODE = false : localStorage-only (implemented fully)
+   - BACKEND_MODE = true  : placeholders will call "server" functions (stubs below).
+   To use a real backend you must implement the stubbed functions (commented)
+*/
+const BACKEND_MODE = false; // <<<<<< set to true to enable backend stubs (you must implement APIs)
+
+/* =========================
+   Data model (localStorage)
+   accounts: array of {
+     username, pass, fullName, email,
+     profiles: [{ id, name, game, avatarDataUrl, signature, playstyle, about, wins, losses }],
+     friends: [username],
+     resetToken?: string
+   }
+   local currentUser: username string
+*/
+function ensureStorage() {
+  if (!localStorage.accounts) localStorage.setItem('accounts', JSON.stringify([]));
+}
+ensureStorage();
+
+/* ---------- helpers ---------- */
+function accounts() { ensureStorage(); return JSON.parse(localStorage.getItem('accounts')||'[]') }
+function saveAccounts(a){ localStorage.setItem('accounts', JSON.stringify(a)) }
+function currentUser(){ return localStorage.getItem('current_user') || null }
+function setCurrentUser(u){ if(u) localStorage.setItem('current_user', u); else localStorage.removeItem('current_user') }
+
+/* ---------- basic account functions ---------- */
+function findAccount(username){
+  return accounts().find(a => a.username.toLowerCase() === String(username).toLowerCase());
+}
+
+/* ---------- UI navigation ---------- */
+function showLogin(){ document.getElementById('loginPage').style.display='block'; document.getElementById('registerPage').style.display='none'; document.getElementById('dashboardPage').style.display='none'; document.getElementById('profilePage').style.display='none' }
+function showRegister(){ document.getElementById('loginPage').style.display='none'; document.getElementById('registerPage').style.display='block'; document.getElementById('dashboardPage').style.display='none'; document.getElementById('profilePage').style.display='none' }
+function showDashboard(){ document.getElementById('loginPage').style.display='none'; document.getElementById('registerPage').style.display='none'; document.getElementById('dashboardPage').style.display='block'; document.getElementById('profilePage').style.display='none'; renderDashboard() }
+function showProfile(){ document.getElementById('loginPage').style.display='none'; document.getElementById('registerPage').style.display='none'; document.getElementById('dashboardPage').style.display='none'; document.getElementById('profilePage').style.display='block' }
+
+/* ---------- registration ---------- */
+function register(){
+  const full = document.getElementById('regFullName').value.trim();
+  const user = document.getElementById('regUser').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  const email = document.getElementById('regEmail').value.trim();
+
+  if(!user || !pass) return alert('Enter username and password');
+  if(pass !== pass2) return alert('Passwords do not match');
+  if(findAccount(user)) return alert('Username already exists');
+
+  // create account object
+  const acct = { username: user, pass, fullName: full || user, email: email || '', profiles: [], friends: [] };
+  const all = accounts(); all.push(acct); saveAccounts(all);
+
+  alert('Account created locally. You can now login.');
+  showLogin();
+}
+
+/* ---------- login ---------- */
+function login(){
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+
+  if(!user || !pass) return alert('Enter credentials');
+  const acct = findAccount(user);
+
+  if(!acct) return alert('Unknown user');
+  if(acct.pass !== pass) return alert('Incorrect password');
+
+  setCurrentUser(acct.username);
+  showDashboard();
+}
+
+/* ---------- logout ---------- */
+function logout(){
+  setCurrentUser(null);
+  showLogin();
+}
+
+/* ===========================
+   Forgot password (local simulation)
+   - requestReset() generates a token saved on account.resetToken
+   - performReset() validates token and sets a new password
+   - This simulates email; in backend mode you'd send an email instead
+   =========================== */
+function openForgot(){ document.getElementById('forgotModal').style.display='flex' }
+function closeForgot(){ document.getElementById('forgotModal').style.display='none'; document.getElementById('resetArea').style.display='none' }
+
+function requestReset(){
+  const u = document.getElementById('forgotUser').value.trim();
+  if(!u) return alert('Enter username');
+  const acct = findAccount(u);
+  if(!acct) return alert('No such user');
+
+  // generate token
+  const token = Math.random().toString(36).slice(2,10).toUpperCase();
+  acct.resetToken = token;
+  const all = accounts(); const idx=all.findIndex(a=>a.username===acct.username); all[idx] = acct; saveAccounts(all);
+
+  // show token area (local simulation)
+  document.getElementById('resetArea').style.display='block';
+  document.getElementById('resetToken').value = token;
+  alert('A reset token was created (local demo). Paste it into the form to reset.');
+}
+
+function performReset(){
+  const token = document.getElementById('resetToken').value.trim();
+  const newPass = document.getElementById('resetNewPass').value;
+  if(!token || !newPass) return alert('Enter token and new password');
+
+  const all = accounts();
+  const acct = all.find(a=>a.resetToken === token);
+  if(!acct) return alert('Invalid token');
+  acct.pass = newPass;
+  delete acct.resetToken;
+  saveAccounts(all);
+  alert('Password reset locally. You may now login.');
+  closeForgot();
+}
+
+/* ===========================
+   Profiles management
+   - Each account has multiple profiles (different games)
+   - createProfile, editProfile, deleteProfile, render lists
+   =========================== */
+
+function openCreateProfile(){
+  openEditModalForNewProfile();
+}
+
+function createProfileForCurrent(profile){
+  // profile must include id (timestamp), name, game, optional avatarDataUrl and stats
+  const u = currentUser();
+  if(!u) return alert('Not logged in');
+  const all = accounts(); const acct = all.find(a=>a.username===u);
+  acct.profiles.push(profile);
+  const idx = all.findIndex(a=>a.username===u); all[idx] = acct; saveAccounts(all);
+  renderDashboard();
+  showProfileById(profile.id);
+}
+
+/* Dashboard rendering */
+function renderDashboard(){
+  const u = currentUser();
+  const acct = u ? findAccount(u) : null;
+  document.getElementById('acctDisplay').textContent = acct ? (acct.fullName || acct.username) : '—';
+  document.getElementById('friendsCount').textContent = acct ? (acct.friends||[]).length : 0;
+
+  // profiles list
+  const profilesList = document.getElementById('profilesList'); profilesList.innerHTML = '';
+  if(acct && acct.profiles.length){
+    acct.profiles.forEach(p => {
+      const card = document.createElement('div'); card.className='player-card';
+      card.innerHTML = `<img src="${p.avatarDataUrl||'https://via.placeholder.com/100?text=No+Img'}" alt="">
+        <div style="color:#fff;font-weight:700">${escapeHtml(p.name)}</div>
+        <div style="color:#bbb;font-size:13px">Game: ${escapeHtml(p.game||'—')}</div>
+        <div style="margin-top:8px;display:flex;gap:6px;justify-content:center">
+          <button onclick="showProfileById('${p.id}')">Open</button>
+          <button class="ghost" onclick="openEditModalForExisting('${p.id}')">Edit</button>
+        </div>`;
+      profilesList.appendChild(card);
+    });
+  } else {
+    profilesList.innerHTML = '<div style="color:#aaa">You have no profiles yet. Create one.</div>'
+  }
+
+  // all known players across accounts (simple view)
+  const allPlayersList = document.getElementById('allPlayersList'); allPlayersList.innerHTML='';
+  accounts().forEach(a=>{
+    // show each profile individually
+    a.profiles.forEach(p=>{
+      const card = document.createElement('div'); card.className='player-card';
+      card.innerHTML = `<img src="${p.avatarDataUrl||'https://via.placeholder.com/100?text=No+Img'}" alt="">
+        <div style="color:#fff;font-weight:700">${escapeHtml(p.name)}</div>
+        <div style="color:#bbb;font-size:13px">${escapeHtml(a.username)} • ${escapeHtml(p.game||'—')}</div>
+        <div style="margin-top:8px;display:flex;gap:6px;justify-content:center">
+          <button onclick="showProfileByRef('${a.username}','${p.id}')">Open</button>
+          <button class="ghost" onclick="addFriendByUsername('${a.username}')">Add Friend</button>
+        </div>`;
+      allPlayersList.appendChild(card);
+    })
+  })
+}
+
+/* showProfile by id for current user */
+let currentProfileRef = { owner:null, id:null }; // tracks which profile is open
+function showProfileById(id){
+  const u = currentUser(); if(!u) return alert('Not logged in');
+  const acct = findAccount(u);
+  const p = acct.profiles.find(x=>x.id===id);
+  if(!p) return alert('Profile not found');
+  currentProfileRef = { owner:acct.username, id: p.id };
+  renderProfile(p, acct);
+  showProfile();
+}
+
+/* show another player's profile by owner and id */
+function showProfileByRef(ownerUsername, id){
+  const owner = findAccount(ownerUsername);
+  if(!owner) return alert('Owner not found');
+  const p = owner.profiles.find(x=>x.id===id);
+  if(!p) return alert('Profile not found');
+  currentProfileRef = { owner: owner.username, id: p.id };
+  renderProfile(p, owner);
+  showProfile();
+}
+
+/* renderProfile(p, ownerAccount) - populate the Code3 profile layout */
+function renderProfile(p, ownerAccount){
+  document.getElementById('displayName').textContent = p.name || 'Player Name';
+  document.getElementById('sigText').textContent = p.signature || 'Signature(Comment)';
+  document.getElementById('playstyleText').textContent = p.playstyle || 'Playstyle(Comment)';
+  document.getElementById('aboutText').textContent = p.about || 'About(Comment)';
+  document.getElementById('gameText').textContent = 'Game: ' + (p.game || 'Unspecified');
+
+  const img = document.getElementById('avatarImg'), placeholder = document.getElementById('avatarPlaceholder');
+  if(p.avatarDataUrl){ img.src = p.avatarDataUrl; img.style.display='block'; placeholder.style.display='none' } 
+  else { img.style.display='none'; placeholder.style.display='block' }
+
+  // set add friend button behavior: if already friend or own profile, disable/add
+  const addFriendBtn = document.getElementById('addFriendBtn');
+  const logged = currentUser();
+  if(!logged || ownerAccount.username === logged){
+    addFriendBtn.disabled = true; addFriendBtn.textContent = 'Add Friend'; addFriendBtn.classList.add('ghost');
+  } else {
+    const me = findAccount(logged);
+    const already = me.friends && me.friends.includes(ownerAccount.username);
+    addFriendBtn.disabled = false;
+    addFriendBtn.textContent = already ? 'Friend ✓' : 'Add Friend';
+    addFriendBtn.classList.toggle('ghost', already);
+    addFriendBtn.onclick = ()=> {
+      if(already) return alert('Already in friends');
+      addFriendByUsername(ownerAccount.username);
+      addFriendBtn.textContent = 'Friend ✓';
+      addFriendBtn.classList.add('ghost');
+    }
+  }
+}
+
+/* edit / create modals (reused pattern) */
+function openEditModalForNewProfile(){
+  const modal = document.getElementById('editModal');
+  const content = document.getElementById('modalContent');
+  content.innerHTML = `
+    <h3 style="margin-bottom:8px">Create New Profile</h3>
+    <label style="display:block;margin:6px 0">Profile Name</label>
+    <input id="m_name" style="width:100%;padding:8px;margin-bottom:8px" placeholder="eg. MyTank">
+    <label style="display:block;margin:6px 0">Game</label>
+    <input id="m_game" style="width:100%;padding:8px;margin-bottom:8px" placeholder="eg. Valorant">
+    <label style="display:block;margin:6px 0">Signature</label>
+    <input id="m_sig" style="width:100%;padding:8px;margin-bottom:8px">
+    <label style="display:block;margin:6px 0">Playstyle</label>
+    <input id="m_play" style="width:100%;padding:8px;margin-bottom:8px">
+    <label style="display:block;margin:6px 0">About</label>
+    <textarea id="m_about" style="width:100%;padding:8px;margin-bottom:8px"></textarea>
+    <label style="display:block;margin:6px 0">Avatar (image)</label>
+    <input id="m_avatar" type="file" accept="image/*" style="margin-bottom:8px">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button id="m_cancel" class="ghost">Cancel</button>
+      <button id="m_save">Create</button>
+    </div>
+  `;
+  modal.style.display='flex';
+
+  document.getElementById('m_cancel').onclick = ()=> modal.style.display='none';
+  document.getElementById('m_save').onclick = ()=> {
+    const name = document.getElementById('m_name').value.trim() || 'New Profile';
+    const game = document.getElementById('m_game').value.trim() || 'Unspecified';
+    const sig = document.getElementById('m_sig').value.trim();
+    const play = document.getElementById('m_play').value.trim();
+    const about = document.getElementById('m_about').value.trim();
+    const avatarInput = document.getElementById('m_avatar');
+    const id = 'p_'+Date.now().toString(36);
+    if(avatarInput.files && avatarInput.files[0]){
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        const profile = { id, name, game, signature: sig, playstyle: play, about, avatarDataUrl: dataUrl, wins:0, losses:0 };
+        createProfileForCurrent(profile);
+        modal.style.display='none';
+      };
+      reader.readAsDataURL(avatarInput.files[0]);
+    } else {
+      const profile = { id, name, game, signature: sig, playstyle: play, about, avatarDataUrl:'', wins:0, losses:0 };
+      createProfileForCurrent(profile);
+      modal.style.display='none';
+    }
+  };
+}
+
+/* edit existing profile */
+function openEditModalForExisting(profileId){
+  const u = currentUser(); if(!u) return alert('Login first');
+  const acct = findAccount(u); const p = acct.profiles.find(x=>x.id===profileId); if(!p) return alert('Profile missing');
+
+  const modal = document.getElementById('editModal'); const content = document.getElementById('modalContent');
+  content.innerHTML = `
+    <h3 style="margin-bottom:8px">Edit Profile (${escapeHtml(p.name)})</h3>
+    <label style="display:block;margin:6px 0">Profile Name</label>
+    <input id="m_name" style="width:100%;padding:8px;margin-bottom:8px" value="${escapeHtml(p.name)}">
+    <label style="display:block;margin:6px 0">Game</label>
+    <input id="m_game" style="width:100%;padding:8px;margin-bottom:8px" value="${escapeHtml(p.game)}">
+    <label style="display:block;margin:6px 0">Signature</label>
+    <input id="m_sig" style="width:100%;padding:8px;margin-bottom:8px" value="${escapeHtml(p.signature||'')}">
+    <label style="display:block;margin:6px 0">Playstyle</label>
+    <input id="m_play" style="width:100%;padding:8px;margin-bottom:8px" value="${escapeHtml(p.playstyle||'')}">
+    <label style="display:block;margin:6px 0">About</label>
+    <textarea id="m_about" style="width:100%;padding:8px;margin-bottom:8px">${escapeHtml(p.about||'')}</textarea>
+    <label style="display:block;margin:6px 0">Avatar (choose image)</label>
+    <input id="m_avatar" type="file" accept="image/*" style="margin-bottom:8px">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button id="m_cancel" class="ghost">Cancel</button>
+      <button id="m_save">Save</button>
+      <button id="m_delete" class="ghost">Delete Profile</button>
+    </div>
+  `;
+  modal.style.display='flex';
+
+  document.getElementById('m_cancel').onclick = ()=> modal.style.display='none';
+  document.getElementById('m_delete').onclick = ()=> {
+    if(!confirm('Delete this profile?')) return;
+    const all = accounts(); const idx = all.findIndex(a=>a.username===u); if(idx===-1) return;
+    all[idx].profiles = all[idx].profiles.filter(x=>x.id!==profileId);
+    saveAccounts(all);
+    modal.style.display='none';
+    renderDashboard();
+  };
+  document.getElementById('m_save').onclick = ()=> {
+    const name = document.getElementById('m_name').value.trim() || p.name;
+    const game = document.getElementById('m_game').value.trim() || p.game;
+    const sig = document.getElementById('m_sig').value.trim();
+    const play = document.getElementById('m_play').value.trim();
+    const about = document.getElementById('m_about').value.trim();
+    const avatarInput = document.getElementById('m_avatar');
+
+    const all = accounts(); const aidx = all.findIndex(a=>a.username===u);
+    const pidx = all[aidx].profiles.findIndex(x=>x.id===profileId);
+    if(avatarInput.files && avatarInput.files[0]){
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        all[aidx].profiles[pidx] = {...all[aidx].profiles[pidx], name, game, signature: sig, playstyle: play, about, avatarDataUrl: dataUrl};
+        saveAccounts(all);
+        modal.style.display='none';
+        renderDashboard();
+        if(currentProfileRef.owner===u && currentProfileRef.id===profileId) renderProfile(all[aidx].profiles[pidx], all[aidx]);
+      };
+      reader.readAsDataURL(avatarInput.files[0]);
+    } else {
+      all[aidx].profiles[pidx] = {...all[aidx].profiles[pidx], name, game, signature: sig, playstyle: play, about};
+      saveAccounts(all);
+      modal.style.display='none';
+      renderDashboard();
+      if(currentProfileRef.owner===u && currentProfileRef.id===profileId) renderProfile(all[aidx].profiles[pidx], all[aidx]);
+    }
+  };
+}
+
+/* ===========================
+   Friends system
+   - addFriendByUsername(ownerUsername)
+   - openFriends, addFriend (modal)
+   =========================== */
+function addFriendByUsername(username){
+  const u = currentUser(); if(!u) return alert('Login to add friend');
+  if(u === username) return alert('Cannot add yourself');
+  const acct = findAccount(u);
+  if(!acct) return alert('Account missing');
+  if(!findAccount(username)) return alert('No such user');
+  acct.friends = acct.friends || [];
+  if(acct.friends.includes(username)) return alert('Already friend');
+  acct.friends.push(username);
+  const all = accounts(); const idx = all.findIndex(a=>a.username===u); all[idx]=acct; saveAccounts(all);
+  alert('Friend added locally');
+  renderDashboard();
+}
+
+function openFriends(){
+  const modal = document.getElementById('friendsModal'); modal.style.display='flex';
+  renderFriendsList();
+}
+function closeFriends(){ document.getElementById('friendsModal').style.display='none' }
+
+function renderFriendsList(){
+  const u = currentUser(); if(!u) return;
+  const acct = findAccount(u);
+  const area = document.getElementById('friendsListArea'); area.innerHTML = '';
+  if(!acct.friends || !acct.friends.length) { area.innerHTML = '<div style="color:#aaa">No friends yet</div>'; return; }
+  acct.friends.forEach(f => {
+    const a = findAccount(f);
+    const div = document.createElement('div'); div.style.padding='8px'; div.style.borderBottom='1px solid #222';
+    div.innerHTML = `<div style="display:flex;align-items:center;gap:10px">
+      <div style="width:36px;height:36px;border-radius:6px;background:#222;display:flex;align-items:center;justify-content:center">${a && a.fullName ? a.fullName.charAt(0).toUpperCase():'?'}</div>
+      <div style="flex:1"><strong>${escapeHtml(a ? a.fullName : f)}</strong><div style="color:#bbb;font-size:13px">${escapeHtml(f)}</div></div>
+      <div><button class="ghost" onclick="removeFriend('${f}')">Remove</button></div>
+    </div>`;
+    area.appendChild(div);
+  })
+}
+
+function addFriend(){
+  const input = document.getElementById('addFriendInput'), name = input.value.trim();
+  if(!name) return alert('Enter username');
+  addFriendByUsername(name);
+  input.value='';
+  renderFriendsList();
+}
+
+function removeFriend(username){
+  const u = currentUser(); if(!u) return;
+  const all = accounts(); const idx = all.findIndex(a=>a.username===u);
+  all[idx].friends = (all[idx].friends||[]).filter(x=>x!==username); saveAccounts(all);
+  renderFriendsList(); renderDashboard();
+}
+
+/* ===========================
+   Account edit modal
+   =========================== */
+function openEditAccount(){
+  const modal = document.getElementById('accountModal'); modal.style.display='flex';
+  const u = currentUser(); const acct = findAccount(u);
+  document.getElementById('acctName').value = acct.fullName || acct.username;
+  document.getElementById('acctEmail').value = acct.email || '';
+}
+function closeAccountModal(){ document.getElementById('accountModal').style.display='none' }
+function saveAccount(){
+  const u = currentUser(); if(!u) return;
+  const all = accounts(); const idx = all.findIndex(a=>a.username===u);
+  all[idx].fullName = document.getElementById('acctName').value.trim() || all[idx].username;
+  all[idx].email = document.getElementById('acctEmail').value.trim() || '';
+  saveAccounts(all);
+  closeAccountModal(); renderDashboard();
+}
+
+/* ===========================
+   Comments (simple local)
+   =========================== */
+const commentsKey = 'player_comments';
+function loadComments(){ try{ const raw = localStorage.getItem(commentsKey); return raw? JSON.parse(raw):[] }catch{return []} }
+function saveComments(list){ localStorage.setItem(commentsKey, JSON.stringify(list)); renderComments() }
+function renderComments(){ const list = loadComments(); const container = document.getElementById('commentsList'); container.innerHTML=''; if(!list.length){ container.innerHTML = '<div style="color:#aaa;font-size:13px">No comments yet.</div>'; return; } list.slice().reverse().forEach(c=>{ const d=document.createElement('div'); d.style.padding='8px'; d.style.borderTop='1px solid #1a1a1a'; d.innerHTML = `<div style="font-size:13px;color:#bbb">${escapeHtml(c.from)} <span style="color:#888;font-size:12px">· ${new Date(c.at).toLocaleString()}</span></div>
+      <div style="margin-top:6px;color:#ddd">${escapeHtml(c.text)}</div>
+      <div style="margin-top:6px;color:#ffda79">Rating: ${'★'.repeat(c.rate)}${'☆'.repeat(5-c.rate)}</div>`; container.appendChild(d); }) }
+document.getElementById('submitCommentBtn').addEventListener('click', ()=> {
+  const from = document.getElementById('commentFrom').value.trim() || 'Anonymous';
+  const text = document.getElementById('commentText').value.trim();
+  if(!text) return alert('Please write a comment.');
+  const rateEl = [...document.querySelectorAll('.rate .star')].find(s=>s.classList.contains('rated'));
+  const rate = rateEl ? Number(rateEl.dataset.rate) : 0;
+  const list = loadComments();
+  list.push({from,text,rate,at:new Date().toISOString()});
+  saveComments(list);
+  document.getElementById('commentFrom').value=''; document.getElementById('commentText').value='';
+});
+renderComments();
+document.querySelectorAll('.rate .star').forEach(s=>s.addEventListener('click', ()=> {
+  const value = Number(s.dataset.rate);
+  document.querySelectorAll('.rate .star').forEach(st => {
+    if(Number(st.dataset.rate) <= value){ st.textContent = '★'; st.classList.add('rated') } else { st.textContent='☆'; st.classList.remove('rated') }
+  })
+}));
+
+/* -------------------------
+   Small helpers: search, avatar preview, export/import
+   ------------------------- */
+document.getElementById('navSearchBtn').addEventListener('click', ()=> alert('Search for: '+document.getElementById('navSearch').value.trim()));
+
+function searchPlayers(){
+  const q = document.getElementById('dashboardSearch').value.trim().toLowerCase();
+  if(!q) { renderDashboard(); return; }
+  // filter all known profiles by name or game or owner username
+  const allMatches = [];
+  accounts().forEach(a => { a.profiles.forEach(p => {
+    if((p.name||'').toLowerCase().includes(q) || (p.game||'').toLowerCase().includes(q) || (a.username||'').toLowerCase().includes(q)) allMatches.push({owner:a.username, profile:p});
+  })});
+  // render into allPlayersList
+  const allPlayersList = document.getElementById('allPlayersList'); allPlayersList.innerHTML='';
+  if(!allMatches.length) { allPlayersList.innerHTML = '<div style="color:#aaa">No results</div>'; return; }
+  allMatches.forEach(item => {
+    const p = item.profile, owner = item.owner;
+    const card = document.createElement('div'); card.className='player-card';
+    card.innerHTML = `<img src="${p.avatarDataUrl||'https://via.placeholder.com/100?text=No+Img'}" alt="">
+      <div style="color:#fff;font-weight:700">${escapeHtml(p.name)}</div>
+      <div style="color:#bbb;font-size:13px">${escapeHtml(owner)} • ${escapeHtml(p.game||'—')}</div>
+      <div style="margin-top:8px;display:flex;gap:6px;justify-content:center">
+        <button onclick="showProfileByRef('${owner}','${p.id}')">Open</button>
+        <button class="ghost" onclick="addFriendByUsername('${owner}')">Add Friend</button>
+      </div>`;
+    allPlayersList.appendChild(card);
+  })
+}
+
+/* export/import/profile sharing (from code3) */
+document.getElementById('exportBtn').addEventListener('click', ()=> {
+  const {owner,id} = currentProfileRef; if(!owner||!id) return alert('No profile open');
+  const acct = findAccount(owner); const p = acct.profiles.find(x=>x.id===id);
+  const blob = new Blob([JSON.stringify(p,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=(p.name||'profile')+'-profile.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+document.getElementById('copyCodeBtn').addEventListener('click', async ()=> {
+  const {owner,id} = currentProfileRef; if(!owner||!id) return alert('No profile open');
+  const acct = findAccount(owner); const p = acct.profiles.find(x=>x.id===id);
+  const compact = btoa(unescape(encodeURIComponent(JSON.stringify(p))));
+  try{ await navigator.clipboard.writeText(compact); alert('Share code copied to clipboard.'); } catch(e){ prompt('Share code:', compact) }
+});
+document.getElementById('importBtn').addEventListener('click', ()=> {
+  const f = document.getElementById('importFile'); f.onchange = async () => {
+    const file = f.files[0]; if(!file) return;
+    if(file.type.startsWith('image/')) {
+      const reader = new FileReader(); reader.onload = (e)=> {
+        const dataUrl = e.target.result; const u = currentUser(); if(!u){ alert('Login first'); f.value=''; return; }
+        const all = accounts(); const idx = all.findIndex(a=>a.username===u); all[idx].profiles.push({ id:'p_'+Date.now().toString(36), name:'Imported Avatar', game:'Unspecified', avatarDataUrl:dataUrl, signature:'', playstyle:'', about:'', wins:0, losses:0 }); saveAccounts(all);
+        f.value=''; renderDashboard(); alert('Imported image as new profile avatar');
+      }; reader.readAsDataURL(file);
+    } else {
+      try{
+        const text = await file.text(); const obj = JSON.parse(text);
+        const merged = obj; const u = currentUser(); if(!u){ alert('Login first'); f.value=''; return; }
+        const all = accounts(); const idx = all.findIndex(a=>a.username===u); merged.id = merged.id || 'p_'+Date.now().toString(36); all[idx].profiles.push(merged); saveAccounts(all); renderDashboard(); alert('Profile imported');
+      } catch(err){ alert('Import failed: '+err) }
+      f.value='';
+    }
+  }; f.click();
+});
+document.getElementById('pasteCodeBtn').addEventListener('click', ()=> {
+  const code = prompt('Paste share code (base64):'); if(!code) return;
+  try{
+    const json = decodeURIComponent(escape(atob(code)));
+    const obj = JSON.parse(json); const u = currentUser(); if(!u) return alert('Login first');
+    const all = accounts(); const idx = all.findIndex(a=>a.username===u); obj.id = obj.id || 'p_'+Date.now().toString(36); all[idx].profiles.push(obj); saveAccounts(all); renderDashboard(); alert('Profile imported from code');
+  }catch(e){ alert('Invalid code') }
+});
+
+/* show dashboard or profile on load if logged */
+(function init(){
+  const u = currentUser();
+  if(u) showDashboard(); else showLogin();
+})();
+
+/* utilities */
+function escapeHtml(s){ if(s===undefined||s===null) return ''; return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])) }
+
+/* ===========================
+   BACKEND STUBS (read comments)
+   - These are placeholders to implement server-based behavior.
+   - If you set BACKEND_MODE = true, replace these functions
+     with actual fetch() calls to your server endpoints.
+   =========================== */
+
+// Example stub (server should verify credentials, return account object)
+async function serverLogin(username, password){
+  // TODO: Replace with server API call, e.g.
+  // const res = await fetch('/api/login', {method:'POST', body: JSON.stringify({username,password}), headers:{'Content-Type':'application/json'}});
+  // return await res.json();
+  throw new Error('serverLogin not implemented');
+}
+async function serverRegister(accountObj){
+  // TODO: Replace with server API call to create user
+  throw new Error('serverRegister not implemented');
+}
+async function serverRequestReset(username){
+  // TODO: request reset token to be emailed by server
+  throw new Error('serverRequestReset not implemented');
+}
+async function serverResetPassword(token, newPassword){
+  // TODO: call server to reset using token
+  throw new Error('serverResetPassword not implemented');
+}
+
+/* If you later decide to use backend:
+   - implement above functions
+   - wrap current local functions with conditional checks to call server stubs when BACKEND_MODE === true
+   This file already includes clear places (top) to toggle BACKEND_MODE.
+*/
+
+</script>
+</body>
+</html>
